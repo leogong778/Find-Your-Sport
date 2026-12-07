@@ -20,9 +20,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract the website
         run: |
-          unzip -q 'Find Your Sport - GitHub Pages.zip' -d _site
+          unzip -q 'Find Your Sport - GitHub Pages.zip' -d _site || test "$?" -eq 1
           test -f _site/index.html
           test -f _site/photos/16-skiing.jpg
+          test "$(find _site/photos -type f -name '*.jpg' | wc -l)" -eq 26
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
