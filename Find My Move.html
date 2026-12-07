@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find My Move · Find Your Sport</title>
+  <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+    :root { color-scheme: dark; --ink: #f1f7fc; --muted: #b4c5d6; --edge: #30465b; --accent: #c6ecff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #0b1928; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    header { position: absolute; z-index: 1; top: 0; left: 0; padding: 1.5rem clamp(1.25rem, 7vw, 7rem); font-weight: 750; letter-spacing: -.025em; }
+    header a { display: inline-block; color: inherit; text-decoration: none; }
+    header a:hover { color: var(--accent); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); min-height: 100svh; }
+    .content { align-self: center; justify-self: end; width: min(100%, 52rem); padding: clamp(5.5rem, 9vw, 8rem) clamp(1.25rem, 7vw, 7rem) clamp(2.5rem, 5vw, 5rem); }
+    h1, h2 { margin: 0; letter-spacing: -.06em; line-height: .99; text-wrap: balance; }
+    h1 { font-size: clamp(3.3rem, 6.3vw, 6rem); }
+    h2 { font-size: clamp(2.5rem, 5vw, 4rem); }
+    .intro { max-width: 38ch; margin: 1.35rem 0 1.6rem; color: var(--muted); font-size: 1.13rem; }
+    .topics { display: flex; flex-wrap: wrap; gap: .55rem; padding: 0; margin: 0 0 2rem; list-style: none; }
+    .topics li { border: 1px solid var(--edge); border-radius: 999px; padding: .35rem .8rem; color: var(--muted); font-size: .9rem; }
+    button { font: inherit; cursor: pointer; }
+    button, header a, summary { transition: color 170ms ease, background 170ms ease, transform 130ms ease; }
+    button:active:not(:disabled), header a:active, summary:active { transform: scale(.96); }
+    .start { border: 1px solid transparent; border-radius: 999px; padding: .78rem 1.55rem; background: var(--accent); color: #102c49; font-weight: 750; }
+    .start:hover:not(:disabled) { background: #e3f6ff; }
+    .back { margin-top: 1.1rem; padding: .45rem 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .photo { position: sticky; top: 0; height: 100svh; min-width: 0; overflow: hidden; margin: 0; background: #7596b8; }
+    .photo img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center 46%; }
+    .credit { position: absolute; bottom: .7rem; right: .8rem; margin: 0; padding: .2rem .45rem; border-radius: .25rem; font-size: .8125rem; background: #102c49; color: white; }
+    fieldset { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+    legend { margin-bottom: .65rem; color: var(--muted); padding: 0; }
+    .option { display: flex; gap: .75rem; align-items: center; margin-bottom: .5rem; border: 1px solid var(--edge); border-radius: .65rem; background: #112338; padding: .72rem .85rem; cursor: pointer; transition: border-color 170ms ease, background 170ms ease, transform 130ms ease; }
+    .option:hover { border-color: #7897b2; }
+    .option:has(:checked) { border-color: var(--accent); background: #1a3a53; }
+    .option:active { transform: scale(.985); }
+    .option input { accent-color: var(--accent); }
+    .option input:checked { animation: check-pop 210ms ease-out; }
+    @keyframes check-pop { 40% { transform: scale(1.28); } }
+    .progress { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+    .progress-meter { display: block; width: min(13rem, 100%); height: .3rem; margin: 0 0 1.35rem; accent-color: var(--accent); }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.1rem; }
+    .actions .back { margin-top: 0; }
+    .start:disabled { opacity: .45; cursor: default; }
+    .answers { margin: 1.25rem 0 0; }
+    .answers div { padding: .5rem 0; border-bottom: 1px solid var(--edge); }
+    .answers dt { color: var(--muted); font-size: .875rem; }
+    .answers dd { margin: 0; font-weight: 650; }
+    summary { width: fit-content; cursor: pointer; }
+    summary:hover { color: var(--accent); }
+    details[open] .answers { animation: details-in 220ms ease-out; }
+    @keyframes details-in { from { opacity: 0; transform: translateY(-.4rem); } }
+    .matches { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .65rem; }
+    .matches li { border: 1px solid var(--edge); border-radius: .75rem; background: #112338; padding: 1rem 1.15rem; }
+    .matches h3 { color: var(--accent); }
+    .matches h3, .matches p { margin: 0; }
+    .matches p { color: var(--muted); margin-top: .35rem; }
+    @media (max-width: 48rem) {
+      .layout { grid-template-columns: 1fr; min-height: auto; }
+      .content { padding: 5rem 1.25rem 2rem; }
+      .photo { position: relative; height: clamp(12rem, 32svh, 20rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button, header a, summary, .option { transition: none; }
+      button:active:not(:disabled), header a:active, summary:active, .option:active { transform: none; }
+      .option input:checked, details[open] .answers { animation: none; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; }
+    }
+  </style>
+  <link rel="stylesheet" href="glass.css">
+</head>
+<body>
+  <header><a href="./" data-page-link aria-label="Find Your Sport home">Find Your Sport</a> <a class="glass explore-link" href="./#sports" data-page-link>Explore</a></header>
+  <main class="layout">
+    <div class="content">
+      <section id="welcome" aria-labelledby="welcome-title">
+        <h1 id="welcome-title">Find My Move</h1>
+        <p class="intro">Answer six quick questions to get two activity suggestions for your day.</p>
+        <ul class="topics" aria-label="What we'll ask about">
+          <li>Time &amp; setting</li><li>Goal &amp; adventure</li><li>Company &amp; access</li>
+        </ul>
+        <button type="button" class="start" id="start">Start choosing</button>
+      </section>
+      <section id="question" aria-labelledby="question-title" hidden>
+        <p class="progress" id="progress"></p>
+        <progress class="progress-meter" id="progress-meter" aria-label="Questionnaire progress"></progress>
+        <h2 id="question-title" tabindex="-1"></h2>
+        <form id="question-form">
+          <fieldset><legend>Choose one option.</legend><div id="options"></div></fieldset>
+          <div class="actions">
+            <button type="submit" class="start" id="next" disabled>Next</button>
+            <button type="button" class="back" id="back">Back</button>
+          </div>
+        </form>
+      </section>
+      <section id="review" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" tabindex="-1">Your activity matches</h2>
+        <ul class="matches" id="matches"></ul>
+        <details><summary>See your preferences</summary><dl class="answers" id="answers"></dl></details>
+        <button type="button" class="back" id="edit">Edit answers</button>
+      </section>
+    </div>
+    <figure class="photo">
+      <img src="photos/16-skiing.jpg" alt="Skiers riding a chairlift above a snowy mountain">
+      <figcaption class="credit">Photo by Patrick Robert Doyle · Unsplash</figcaption>
+    </figure>
+  </main>
+  <script src="activities.js"></script>
+  <script src="explore.js"></script>
+  <script src="site-motion.js"></script>
+  <script>
+    const welcome = document.querySelector('#welcome');
+    const question = document.querySelector('#question');
+    const start = document.querySelector('#start');
+    const review = document.querySelector('#review');
+    const title = document.querySelector('#question-title');
+    const progress = document.querySelector('#progress');
+    const meter = document.querySelector('#progress-meter');
+    const options = document.querySelector('#options');
+    const next = document.querySelector('#next');
+    const form = document.querySelector('#question-form');
+    const questions = [
+      { label: 'Goal', title: 'What’s your main goal today?', options: ['Unwind', 'Build fitness', 'Spend time with others', 'Learn a skill', 'No preference'] },
+      { label: 'Time', title: 'What’s your time limit for the activity itself?', options: ['15 minutes', '30 minutes', '1 hour', '4 hours', 'All day'] },
+      { label: 'Setting', title: 'Which settings are available to you today?', options: ['Indoors only', 'Outdoors only', 'Both indoors and outdoors'] },
+      { label: 'Adventure', title: 'What kinds of activities are you comfortable trying?', options: ['Everyday recreation, such as walking or badminton', 'Also try new recreational activities, such as skating', 'Include adventure sports, such as skiing or climbing', 'No preference'] },
+      { label: 'Company', title: 'Who can join you today?', options: ['Just me', 'One other person', 'A group of three or more', 'Any of these works'] },
+      { label: 'Equipment and access', title: 'What gear or facilities can you use today?', options: ['No sports gear or dedicated facility', 'Basic gear and public spaces or courts', 'Dedicated facilities or rental equipment are an option', 'No access limits'] },
+    ];
+    const answers = Array(questions.length).fill(null);
+    let current = 0;
+
+    function showQuestion(index, direction = 1) {
+      current = index;
+      const item = questions[index];
+      welcome.hidden = true;
+      review.hidden = true;
+      question.hidden = false;
+      title.textContent = item.title;
+      progress.textContent = `Question ${index + 1} of ${questions.length}`;
+      meter.max = questions.length;
+      meter.value = index + 1;
+      options.replaceChildren(...item.options.map((option, optionIndex) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'preference';
+        input.value = optionIndex;
+        input.checked = answers[index] === optionIndex;
+        label.append(input, option);
+        return label;
+      }));
+      next.disabled = answers[index] === null;
+      next.textContent = index === questions.length - 1 ? 'See my matches' : 'Next';
+      title.focus();
+      window.revealSitePanel?.(question, direction);
+    }
+
+    start.addEventListener('click', () => showQuestion(0));
+    options.addEventListener('change', (event) => {
+      answers[current] = Number(event.target.value);
+      next.disabled = false;
+    });
+    function showMatches() {
+      const [goal, time, setting, adventure, company, gear] = answers;
+      const minutes = [15, 30, 60, 240, 720][time];
+      const ranked = activities.filter((activity) =>
+        activity.minutes <= minutes && (setting === 2 || activity.settings.includes(setting)) &&
+        (gear === 3 || activity.gear <= gear) &&
+        (adventure === 3 || activity.adventure <= adventure) && (company === 3 || activity.company.includes(company))
+      ).map((activity) => {
+        const hasGoal = activity.goals.includes(goal) && (goal !== 2 || company !== 0);
+        const adventureFit = adventure === 3 ? 0 : 2 - Math.abs(adventure - activity.adventure);
+        const fit = [`About ${activity.minutes >= 120 ? `${activity.minutes / 60} hours` : `${activity.minutes} minutes`}`];
+        if (setting !== 2) fit.push(['Available indoors', 'Available outdoors'][setting]);
+        if (hasGoal) fit.push(`Matches your goal: ${questions[0].options[goal].toLowerCase()}`);
+        if (adventure === 2 && activity.adventure === 2) fit.push('Adventure activity');
+        const tradeoffs = [];
+        if (goal !== 4 && !hasGoal) tradeoffs.push('a partial match for your goal');
+        if (adventure < 3 && activity.adventure < adventure) tradeoffs.push('less adventurous than requested');
+        const socialFit = goal === 2 && hasGoal && !activity.company.includes(0) ? 2 : 0;
+        return { ...activity, fit, tradeoffs, score: (hasGoal ? 4 : 0) + adventureFit * 3 + socialFit };
+      }).sort((first, second) => second.score - first.score);
+
+      const cards = ranked.slice(0, 2).map((activity) => {
+        const card = document.createElement('li');
+        const heading = document.createElement('h3');
+        const why = document.createElement('p');
+        const tip = document.createElement('p');
+        heading.textContent = activity.name;
+        why.textContent = activity.fit.slice(0, 4).join(' · ');
+        tip.textContent = activity.startTip;
+        card.append(heading, why);
+        if (activity.tradeoffs.length) {
+          const note = document.createElement('p');
+          note.textContent = `This option fits your practical limits. It’s ${activity.tradeoffs.join(' and ')}.`;
+          card.append(note);
+        }
+        const details = document.createElement('button');
+        details.type = 'button';
+        details.className = 'glass detail-link';
+        details.textContent = 'View details';
+        details.setAttribute('aria-label', 'View details for ' + activity.name);
+        details.addEventListener('click', () => openActivity(activity));
+        card.append(tip, details);
+        card.prepend(activityImage(activity));
+        return card;
+      });
+      if (cards.length === 0) {
+        const empty = document.createElement('li');
+        empty.textContent = 'No activity in this preview fits the time, setting, group size, and access you selected. You can edit your answers and try again.';
+        cards.push(empty);
+      }
+      document.querySelector('#matches').replaceChildren(...cards);
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (answers[current] === null) return;
+      if (current < questions.length - 1) {
+        showQuestion(current + 1);
+        return;
+      }
+      document.querySelector('#answers').replaceChildren(...questions.map((item, index) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const answer = document.createElement('dd');
+        term.textContent = item.label;
+        answer.textContent = item.options[answers[index]];
+        row.append(term, answer);
+        return row;
+      }));
+      showMatches();
+      question.hidden = true;
+      review.hidden = false;
+      document.querySelector('#review-title').focus();
+      window.revealSitePanel?.(review);
+    });
+    document.querySelector('#back').addEventListener('click', () => {
+      if (current > 0) {
+        showQuestion(current - 1, -1);
+        return;
+      }
+      question.hidden = true;
+      welcome.hidden = false;
+      start.focus();
+      window.revealSitePanel?.(welcome, -1);
+    });
+    document.querySelector('#edit').addEventListener('click', () => showQuestion(0, -1));
+  </script>
+</body>
+</html>

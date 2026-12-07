@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover two sports or activities that fit your interests, time, and plans.">
+  <title>Find Your Sport</title>
+  <link rel="preload" href="SKI.jpg" as="image">
+  <link rel="preload" href="skier.png" as="image">
+  <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+    * { box-sizing: border-box; }
+    :root { --gutter: clamp(1.4rem, 6vw, 8rem); color-scheme: dark; scroll-behavior: smooth; }
+    body { margin: 0; background: #091c31; color: #fff; font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid #ffad65; outline-offset: 5px; }
+    .sequence { height: 145vh; height: 145svh; min-height: 44rem; }
+    .cover { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 36rem;
+      isolation: isolate; overflow: hidden; background: #3676a8; }
+    .mountains, .athlete, .shade, .ski-shade, canvas, .glow { position: absolute; pointer-events: none; }
+    .mountains { inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: 45% 48%; }
+    .shade { inset: 0; }
+    .ski-shade { inset: 0; background: linear-gradient(90deg, #041c37bd, #06274a66 41%, transparent 73%),
+      linear-gradient(180deg, #031b3859, transparent 32%, transparent 78%, #1029443d); }
+    .glow { inset: 0; background: radial-gradient(ellipse 42% 65% at 87% 18%, #fff8, transparent 75%); }
+    .athlete { width: min(57vw, 88svh); aspect-ratio: 1; bottom: 1%; right: 1%;
+      transform-origin: 47% 77%; }
+    .athlete::before { content: ""; position: absolute; bottom: 5%; left: 1%; width: 70%; height: 5%;
+      background: #10345d6b; filter: blur(13px); transform: rotate(-9deg); border-radius: 50%; }
+    .athlete img { display: block; position: relative; width: 100%; height: 100%; object-fit: contain; }
+    canvas { inset: 0; width: 100%; height: 100%; }
+    .mountains, .athlete, .copy { will-change: transform; }
+    nav { position: absolute; z-index: 3; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); padding: clamp(1.1rem, 3.6vh, 3.5rem) var(--gutter); }
+    .brand { margin-right: auto; display: inline-flex; align-items: center; gap: .8rem;
+      font-size: clamp(1rem, 1.5vw, 1.35rem); letter-spacing: -.045em; font-weight: 740; }
+    .mark { display: inline-flex; align-items: end; height: 1.25rem; gap: 3px; transform: skew(-26deg); }
+    .mark i { display: block; width: .35rem; background: white; height: 100%; }
+    .mark i:first-child { height: 55%; }
+    .mark i:nth-child(2) { height: 78%; }
+    .about-link, .motion { font-size: .95rem; font-weight: 600; background: #081e38ad; border-radius: 99px;
+      border: 1px solid #ffffff59; backdrop-filter: blur(14px); transition: background .2s, scale .2s; }
+    .about-link { padding: .58rem 1.2rem; }
+    .motion { width: 2.8rem; height: 2.8rem; display: grid; place-items: center; padding: 0; }
+    .motion[hidden] { display: none; }
+    .motion span { width: .72rem; height: .9rem; border-inline: 4px solid white; }
+    .motion[data-paused="true"] span { height: 0; width: 0; margin-left: .2rem;
+      border: .48rem solid transparent; border-right: 0; border-left: .76rem solid white; }
+    .about-link:hover, .motion:hover { background: #071b34ed; }
+    .copy { position: absolute; z-index: 2; top: 49%; left: var(--gutter); translate: 0 -45%;
+      width: 51%; text-shadow: 0 3px 24px #071e3750; }
+    h1, h2, p { margin: 0; }
+    h1 { font-family: "Arial Black", "Segoe UI", sans-serif; font-weight: 950; font-style: italic;
+      text-transform: uppercase; letter-spacing: -.068em; line-height: .91;
+      font-size: clamp(3.4rem, min(8.3vw, 13.5svh), 11.8rem); }
+    h1 span { display: block; white-space: nowrap; }
+    h1 span:first-child { font-size: 1.18em; }
+    .intro { max-width: 31ch; margin: 1.6rem 0 1.9rem; font-size: clamp(1.08rem, 1.45vw, 1.42rem);
+      color: #f5faff; line-height: 1.45; text-wrap: balance; }
+    .move-button { display: inline-flex; align-items: center; padding: .92rem 1.8rem; min-height: 3.55rem;
+      background: linear-gradient(135deg,#fffffff2,#d7eaf7c7); color: #0b2138; border: 1px solid #ffffffd6;
+      border-radius: 999px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+      font-weight: 750; font-size: 1.08rem; text-shadow: none; box-shadow: 0 8px 30px #071e3733, inset 0 1px 2px white;
+      transition: scale 180ms, box-shadow 180ms, background-color 180ms; }
+    .move-button:hover { scale: 1.045; box-shadow: 0 10px 40px #07274755, inset 0 2px 3px white; }
+    .move-button:active, .motion:active, .about-link:active { scale: .95; }
+    .project-info { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+      align-content: center; min-height: 74svh; padding: 6rem var(--gutter); background: #091c31; }
+    h2 { font-size: clamp(3rem, 6vw, 7rem); line-height: .98; letter-spacing: -.065em; max-width: 9ch; }
+    .project-info p { max-width: 45ch; color: #d3e3f3; font-size: clamp(1.1rem, 1.4vw, 1.4rem); }
+    .project-info dl { margin: 2rem 0 0; }
+    .project-info dl div { border-top: 1px solid #ffffff36; display: flex; gap: 1.25rem; padding: .85rem 0; justify-content: space-between; }
+    dt { color: #adbed2; } dd { margin: 0; text-align: right; }
+    .project-info a { display: inline-block; margin-top: 2rem; text-underline-offset: .3em; text-decoration: underline; }
+    @media (max-aspect-ratio: 11/10) {
+      .athlete { width: min(79vw, 62svh); right: -5%; bottom: 1%; }
+      .copy { top: 16%; translate: none; width: 76%; }
+      h1 { font-size: min(10vw, 9svh); }
+      .intro { font-size: 1.05rem; max-width: 26ch; margin: 1rem 0 1.25rem; }
+      .ski-shade { background: linear-gradient(145deg, #041c37bd, #06274a61 44%, transparent 78%); }
+    }
+    @media (max-width: 44rem) {
+      .project-info { grid-template-columns: 1fr; gap: 1.8rem; padding-block: 4rem; }
+      .brand { gap: .6rem; } nav { gap: .55rem; }
+      .about-link { font-size: .88rem; padding: .5rem .8rem; }
+      .motion { width: 2.5rem; height: 2.5rem; }
+      .copy { top: 15%; width: calc(100% - var(--gutter) * 2); }
+      h1 { font-size: min(13vw, 9svh); }
+      .athlete { width: min(98vw, 55svh); right: -6%; }
+      .move-button { min-height: 3rem; padding: .7rem 1.25rem; font-size: 1rem; }
+      .intro { font-size: 1rem; max-width: 27ch; }
+    }
+    @media (max-height: 36rem) and (orientation: landscape) {
+      .sequence { height: auto; min-height: 0; }
+      .cover { height: auto; min-height: 29rem; }
+      .copy { width: 52%; top: 6.5rem; translate: none; }
+      h1 { font-size: min(7.8vw, 4.2rem); }
+      .athlete { width: 53vw; max-width: 25rem; }
+      .intro { margin: .85rem 0 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      .sequence { height: auto; min-height: 0; }
+      .cover { position: relative; }
+      .move-button, .motion, .about-link { transition: none; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; }
+    }
+  </style>
+  <link rel="stylesheet" href="glass.css">
+</head>
+<body>
+  <main>
+    <div class="sequence" id="home">
+      <section class="cover" aria-labelledby="title">
+        <img class="mountains" src="SKI.jpg" alt="" fetchpriority="high">
+        <div class="glow"></div>
+        <div class="ski-shade"></div>
+        <div class="landscapes" aria-hidden="true"></div>
+        <div class="shade"></div>
+        <div class="athlete"><img src="skier.png" alt="" fetchpriority="high"></div>
+        <canvas aria-hidden="true"></canvas>
+        <nav aria-label="Main navigation">
+          <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Find Your Sport</span>
+          <a class="about-link" href="#sports">Explore</a>
+          <a class="about-link" href="Gallery.html" data-page-link>Gallery</a>
+          <a class="about-link" href="About%20Leo.html" data-page-link>About Me</a>
+          <button class="motion" type="button" aria-label="Pause motion" title="Pause motion" hidden><span aria-hidden="true"></span></button>
+        </nav>
+        <div class="copy">
+          <h1 id="title"><span>Move</span> <span>Your Way</span></h1>
+          <p class="intro">Six quick questions. Two activities that fit your day.</p>
+          <div class="hero-actions">
+            <a class="move-button" href="Find%20My%20Move.html" data-page-link>Find My Move</a>
+            <button class="glass" data-surprise type="button">Surprise Me</button>
+          </div>
+        </div>
+        <div class="hero-actions swim-actions">
+          <a class="move-button" href="Find%20My%20Move.html" data-page-link>Find My Move</a>
+          <button class="glass" data-surprise type="button">Surprise Me</button>
+        </div>
+        <div class="scene-switch glass" role="group" aria-label="Choose a background scene"></div>
+      </section>
+    </div>
+    <section class="library" id="sports" aria-labelledby="library-title">
+      <div class="library-title">
+        <h2 id="library-title">Explore sports</h2>
+        <input id="search" class="glass" type="search" placeholder="Search activities" aria-label="Search activities">
+      </div>
+      <div class="filters" role="group" aria-label="Filter activities"></div>
+      <p id="empty" role="status" hidden>No matches. Try another activity or choose All.</p>
+      <div class="gallery"></div>
+    </section>
+    <section class="project-info" id="about" aria-labelledby="project-title">
+      <h2 id="project-title">About the project</h2>
+      <div>
+        <p>Find Your Sport helps you choose an activity for the time, space, and company you have today. That might mean a quiet walk on your own or a game with friends.</p>
+        <dl>
+          <div><dt>Created by</dt><dd><a href="About%20Leo.html" data-page-link>Leo Gong</a></dd></div>
+          <div><dt>Course project</dt><dd>WR 153 · Boston University</dd></div>
+          <div><dt>Mountain photo</dt><dd>Chris Biron · Unsplash</dd></div>
+          <div><dt>Other cover photos</dt><dd>Markus Spiske, Urban Vintage, Adrià Sánchez Roqué, and Gentrit Sylejmani · Unsplash</dd></div>
+        </dl>
+        <a href="#home">Back to top</a>
+      </div>
+    </section>
+  </main>
+  <script src="activities.js"></script>
+  <script src="explore.js"></script>
+  <script src="alpine.js"></script>
+  <script src="site-motion.js"></script>
+</body>
+</html>

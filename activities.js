@@ -1,0 +1,26 @@
+// Activity tags describe goal, minutes, setting, adventure,
+// company, and equipment. Introductory and experienced variations carry their own tips.
+const activities = [
+  ['Walking', [0,1,2], 10, [0,1], 0, [0,1,2], 0, 'Pick a short, flat route or an indoor corridor and walk at a comfortable pace.'],
+  ['Mobility', [0], 10, [0,1], 0, [0,1,2], 0, 'Start with ten minutes of comfortable shoulder, hip, and ankle movements.'],
+  ['Power Walking', [0,1,2], 15, [0,1], 0, [0,1,2], 0, 'Choose a short loop and walk at a pace where you can still talk.'],
+  ['Running', [1], 15, [1], 0, [0,1,2], 0, 'Alternate easy jogging with walking on a familiar route.'],
+  ['Calisthenics', [1], 15, [0,1], 0, [0,1,2], 0, 'Try a short round of chair squats, wall push-ups, and marching in place.'],
+  ['Yoga', [0,3], 15, [0,1], 1, [0,1,2], 0, 'Follow a short beginner class or video and choose movements that feel comfortable.'],
+  ['Dance', [1,2,3], 20, [0,1], 1, [0,1,2], 0, 'Choose a beginner routine and practice the first few steps at your own pace.'],
+  ['Basketball', [1,2,3], 25, [0,1], 0, [2], 1, 'If you know the basics, bring a ball to an available court and try a short half-court game.'],
+  ['Basketball Shooting', [0,1,3], 15, [0,1], 0, [0,1], 1, 'Spend 15 minutes taking turns or practicing shots near the hoop.'],
+  ['Volleyball', [1,2], 45, [0,1], 0, [2], 1, 'Look for a recreational game or take turns practicing short rallies.'],
+  ['Table Tennis', [0,2,3], 20, [0], 0, [1,2], 2, 'Find a table and practice keeping the ball in play together.'],
+  ['Badminton', [1,2,3], 30, [0,1], 0, [1,2], 1, 'Start with short rallies, then try a friendly game.'],
+  ['Pickleball', [1,2,3], 45, [0,1], 1, [1,2], 2, 'Try singles with two players or doubles with four. With three, rotate players between games.'],
+  ['Swimming', [0,1], 30, [0], 0, [0,1], 2, 'If you can swim independently, use an open lap lane and take breaks between short lengths.'],
+  ['Ice Skating', [0,3], 45, [0,1], 1, [0,1,2], 2, 'Look for a beginner session with skate rental and practice the basics.'],
+  ['Indoor Climbing', [1,3], 60, [0], 2, [0,1,2], 2, 'Book an introductory gym session and have staff show you the equipment and basics.'],
+  ['Cycling', [0,1], 30, [1], 0, [0,1,2], 1, 'Take a familiar bike path and pick a turnaround point before setting out.'],
+  ['Hiking', [0,1,2], 300, [1], 1, [0,1,2], 1, 'Choose a marked trail that suits your group and leave time for breaks and the return trip.'],
+  ['Downhill Mountain Biking', [1,3], 150, [1], 2, [0,1,2], 2, 'Book an introductory downhill lesson and ask the bike park about rental gear and trails suited to your experience.'],
+  ['Ski', [1,2,3], 300, [1], 2, [0,1,2], 2, 'Book a beginner lesson, allow time for rentals, and spend the rest of the day on easy terrain.'],
+].map(([name, goals, minutes, settings, adventure, company, gear, startTip]) => ({
+  name, goals, minutes, settings, adventure, company, gear, startTip,
+}));
